@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:test_app/ui/view/shopping_controller.dart';
 import 'package:test_app/ui/view/widgets/productcard.dart';
-import 'package:test_app/utils/mycustom_button.dart';
 
 class ShoppingView extends StatelessWidget {
   const ShoppingView({super.key});
@@ -20,14 +19,6 @@ class ShoppingView extends StatelessWidget {
           "Shopping App",
           style: TextStyle(color: Colors.white),
         ),
-        // actions: [
-        //   IconButton(
-        //     icon: const Icon(Icons.refresh, color: Colors.white),
-        //     onPressed: () {
-        //       controller.selectedAmount.value = 0; // Reset total
-        //     },
-        //   ),
-        // ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(15.0),
@@ -35,13 +26,21 @@ class ShoppingView extends StatelessWidget {
           children: [
             Expanded(
               child: Obx(() {
+                if (controller.isLoading.value) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Colors.white),
+                  );
+                }
                 if (controller.products.isEmpty) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(
+                    child: Text(
+                      "No products found",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  );
                 }
                 return ListView.builder(
                   itemCount: controller.products.length,
-                  // physics: const NeverScrollableScrollPhysics(),
-                  // shrinkWrap: true,
                   itemBuilder: (context, index) {
                     final product = controller.products[index];
                     return ProductCard(
@@ -68,7 +67,6 @@ class ShoppingView extends StatelessWidget {
               ),
             ),
             Divider(color: Colors.white),
-
             const SizedBox(height: 50),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -77,32 +75,26 @@ class ShoppingView extends StatelessWidget {
                   heroTag: "btn1",
                   backgroundColor: Colors.white,
                   shape: const CircleBorder(),
-                  onPressed: () {
-                    controller.selectedAmount.value = 0; // Reset total
-                  },
+                  onPressed: controller.resetCart,
                   child: const Icon(Icons.refresh, color: Colors.deepOrange),
                 ),
                 FloatingActionButton.extended(
                   heroTag: "btn2",
                   backgroundColor: Colors.white,
-                  onPressed: () {
-                    controller.cartCount.value = 0;
-                  },
+                  onPressed: controller.resetCart,
                   icon: const Icon(
                     Icons.add_shopping_cart_rounded,
                     color: Colors.deepOrange,
                   ),
                   label: Obx(
                     () => Text(
-                      "${controller.cartCount.value} Items", // ✅ show count
+                      "${controller.cartCount.value} Items",
                       style: const TextStyle(color: Colors.black),
                     ),
                   ),
                 ),
               ],
             ),
-
-            const SizedBox(height: 0),
           ],
         ),
       ),

@@ -19,6 +19,10 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       builder: (context, child) {
         return GetMaterialApp(
+          theme: ThemeData(
+            // primaryColorDark:
+            //brightness: Brightness.light,
+          ),
           debugShowCheckedModeBanner: false,
           home: ShoppingView(),
         );

@@ -4,11 +4,13 @@ import 'package:test_app/models/product_model.dart';
 class ShoppingController extends GetxController {
   final products = <ProductModel>[].obs;
   final selectedAmount = 0.0.obs;
-  final isLoadingAmount = false.obs; // Loader ke liye
-  RxInt cartCount = 0.obs; // ✅ cart count
+  final isLoadingAmount = false.obs;
+  final isLoading = true.obs; // 🔹 Ye naya flag data load ke liye
+  RxInt cartCount = 0.obs;
 
   void fetchData() async {
-    await Future.delayed(const Duration(seconds: 1));
+    isLoading.value = true; // 🔹 loader start
+    await Future.delayed(const Duration(seconds: 2));
 
     var productResult = [
       ProductModel(
@@ -52,14 +54,20 @@ class ShoppingController extends GetxController {
     ];
 
     products.assignAll(productResult);
+    isLoading.value = false; // 🔹 loader stop
   }
 
   void addToCart(ProductModel product) async {
-    isLoadingAmount.value = true; // Loader start
-    await Future.delayed(const Duration(seconds: 1)); // Simulate delay
-    selectedAmount.value += product.price; // Add to total
-    cartCount.value++; // ✅ increase cart count
-    isLoadingAmount.value = false; // Loader stop
+    isLoadingAmount.value = true;
+    await Future.delayed(const Duration(seconds: 1));
+    selectedAmount.value += product.price;
+    cartCount.value++;
+    isLoadingAmount.value = false;
+  }
+
+  void resetCart() {
+    selectedAmount.value = 0.0;
+    cartCount.value = 0;
   }
 
   @override
